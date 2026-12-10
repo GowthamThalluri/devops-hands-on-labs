@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1
+
+FROM python:3.13-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN --mount=type=cache,id=pip-cache,target=/root/.cache/pip \
+    pip cache info && \
+    pip install --cache-dir=/root/.cache/pip -r requirements.txt && \
+    pip cache info
+
+COPY app/ ./app/
+
+EXPOSE 5000
+
+CMD ["python", "app/app.py"]

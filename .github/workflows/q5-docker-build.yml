@@ -1,0 +1,37 @@
+name: Q5 - Docker Build Optimization
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "docker/q5-build-optimization/**"
+      - ".github/workflows/q5-docker-build.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docker-build:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Docker image with remote cache
+        uses: docker/build-push-action@v7
+        with:
+          context: ./docker/q5-build-optimization
+          file: ./docker/q5-build-optimization/Dockerfile
+          push: false
+          tags: q5-optimization:ci
+
+          cache-from: type=gha,scope=q5-build-optimization
+          cache-to: type=gha,mode=max,scope=q5-build-optimization
